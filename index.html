@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #character {
+            font-size: 120px;
+            position: relative;
+            left: 0px;
+            transition: left 0.3s ease;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h3>🪙: <span id="coins">0</span></h3>
+    <p id="msg"></p>
+    <button onclick="getCoin()">+10 🪙</button>
+
+    <h1 id="myWord">hello</h1>
+
+    <button onclick="buyOrRun('color', 10, color)">color (10 🪙)</button>
+    <button onclick="buyOrRun('show', 10, showhidden)">hiddenshow (10 🪙)</button>
+    <button onclick="buyOrRun('text', 20, textcolor)">textcolor (20 🪙)</button>
+    <button onclick="buyOrRun('move', 15, moveCharacter)">move (15 🪙)</button>
+
+    <!-- الشخصية -->
+    <div id="character">🥷</div>
+
+    <script>
+        let coins = 0;
+        let pos = 0;
+        let bought = {};
+
+        function getCoin() {
+            coins += 10;
+            document.getElementById("coins").innerText = coins;
+            document.getElementById("msg").innerText = "+10 🪙";
+        }
+
+        function buyOrRun(key, price, fn) {
+            if (bought[key]) {
+                fn();
+                return;
+            }
+            if (coins >= price) {
+                coins -= price;
+                bought[key] = true;
+                document.getElementById("coins").innerText = coins;
+                document.getElementById("msg").innerText = "تم الشراء!";
+                fn();
+            } else {
+                document.getElementById("msg").innerText = "محتاج 🪙 أكتر!";
+            }
+        }
+
+        function color() {
+            document.body.style.backgroundColor = "yellow";
+        }
+
+        function showhidden() {
+            let word = document.getElementById("myWord");
+            if (word.style.display === "none") {
+                word.style.display = "block";
+            } else {
+                word.style.display = "none";
+            }
+        }
+
+        function textcolor() {
+            let word = document.getElementById("myWord");
+            word.style.color = "red";
+        }
+
+        function moveCharacter() {
+            let char = document.getElementById("character");
+            pos += 40;
+            char.style.left = pos + "px";
+        }
+    </script>
+</body>
+</html>

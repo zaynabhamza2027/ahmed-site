@@ -1,45 +1,221 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>متجر النينجا 🥷</title>
     <style>
-        #character {
-            font-size: 120px;
+        /* ===== الشكل العام ===== */
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background-color: #1e2a47;
+            color: #222;
+            margin: 0;
+            padding: 16px;
+            text-align: center;
+            transition: background-color 0.4s;
+        }
+
+        .box {
+            background: white;
+            max-width: 600px;
+            margin: 0 auto 16px auto;
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        h1.title {
+            color: white;
+            margin: 8px 0 16px 0;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        /* ===== العملات ===== */
+        #coins {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e6a400;
+        }
+
+        #msg {
+            min-height: 24px;
+            font-weight: bold;
+            color: #2a7a2a;
+        }
+
+        /* ===== الأزرار ===== */
+        button {
+            font-family: inherit;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 6px;
+            cursor: pointer;
+            background: #4a6cf7;
+            color: white;
+            transition: transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #coinBtn {
+            font-size: 22px;
+            background: #ffbf00;
+            color: #222;
+            padding: 16px 32px;
+        }
+
+        /* زرار اتشترى خلاص */
+        button.bought {
+            background: #2a9d4a;
+        }
+
+        #resetBtn {
+            background: #999;
+            font-size: 13px;
+        }
+
+        /* ===== المتجر ===== */
+        .shop {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 4px;
+        }
+
+        .shop button {
+            margin: 0;
+        }
+
+        /* ===== الكلمة ===== */
+        #myWord {
+            font-size: 36px;
+            margin: 8px 0;
+            transition: color 0.3s;
+        }
+
+        /* ===== ساحة النينجا ===== */
+        #stage {
             position: relative;
+            height: 150px;
+            overflow: hidden;
+            direction: ltr;
+            background: #e8f0ff;
+            border-radius: 12px;
+        }
+
+        #character {
+            font-size: 100px;
+            position: absolute;
+            bottom: 10px;
             left: 0px;
-            transition: left 0.3s ease;
-            margin-top: 20px;
+            transition: left 0.3s ease, bottom 0.3s ease;
         }
     </style>
 </head>
 <body>
-    <h3>🪙: <span id="coins">0</span></h3>
-    <p id="msg"></p>
-    <button onclick="getCoin()">+10 🪙</button>
+    <h1 class="title">🥷 متجر النينجا 🥷</h1>
 
-    <h1 id="myWord">hello</h1>
+    <!-- العملات -->
+    <div class="box">
+        <div>🪙 عملاتك: <span id="coins">0</span></div>
+        <p id="msg"></p>
+        <button id="coinBtn" onclick="getCoin()">+10 🪙</button>
+    </div>
 
-    <button onclick="buyOrRun('color', 10, color)">color (10 🪙)</button>
-    <button onclick="buyOrRun('show', 10, showhidden)">hiddenshow (10 🪙)</button>
-    <button onclick="buyOrRun('text', 20, textcolor)">textcolor (20 🪙)</button>
-    <button onclick="buyOrRun('move', 15, moveCharacter)">move (15 🪙)</button>
+    <!-- الكلمة والنينجا -->
+    <div class="box">
+        <h2 id="myWord">أهلاً يا بطل 👋</h2>
+        <div id="stage">
+            <div id="character">🥷</div>
+        </div>
+    </div>
 
-    <!-- الشخصية -->
-    <div id="character">🥷</div>
+    <!-- المتجر: كل زرار بيتشترى مرة واحدة وبعدها تستخدمه ببلاش -->
+    <div class="box">
+        <h3>🛒 المتجر</h3>
+        <div class="shop">
+            <button id="btn-color" onclick="buyOrRun('color', 10, color)">🎨 لون الخلفية</button>
+            <button id="btn-show"  onclick="buyOrRun('show', 10, showhidden)">👀 إخفاء الكلمة</button>
+            <button id="btn-move"  onclick="buyOrRun('move', 15, moveCharacter)">➡️ حرّك النينجا</button>
+            <button id="btn-text"  onclick="buyOrRun('text', 20, textcolor)">🖍️ لون الكلمة</button>
+            <button id="btn-jump"  onclick="buyOrRun('jump', 25, jump)">⬆️ نطّ</button>
+            <button id="btn-hero"  onclick="buyOrRun('hero', 30, changeHero)">🔄 غيّر الشخصية</button>
+            <button id="btn-double" onclick="buyOrRun('double', 50, doubleCoins)">💰 عملات ×2</button>
+        </div>
+        <br>
+        <button id="resetBtn" onclick="resetGame()">ابدأ من الأول</button>
+    </div>
 
     <script>
-        let coins = 0;
-        let pos = 0;
-        let bought = {};
+        // ===== المتغيرات =====
+        let coins = 0;        // عدد العملات
+        let bought = {};      // الحاجات اللي اتشترت
+        let pos = 0;          // مكان النينجا
+        let coinValue = 10;   // كل ضغطة بتجيب كام عملة
 
-        function getCoin() {
-            coins += 10;
-            document.getElementById("coins").innerText = coins;
-            document.getElementById("msg").innerText = "+10 🪙";
+        // أسعار الحاجات (عشان نكتبها على الأزرار)
+        let prices = { color: 10, show: 10, move: 15, text: 20, jump: 25, hero: 30, double: 50 };
+
+        // قوائم الألوان والشخصيات
+        let bgColors = ["#1e2a47", "#f7d046", "#7ed6a5", "#ff8fab", "#9b8cff", "#4fc3f7"];
+        let textColors = ["#222", "red", "blue", "green", "purple", "orange"];
+        let heroes = ["🥷", "🐱", "🦖", "🤖", "🐸", "🦁"];
+        let bgIndex = 0;
+        let textIndex = 0;
+        let heroIndex = 0;
+
+        // ===== الحفظ في المتصفح (عشان العملات متضيعش لما تقفل الصفحة) =====
+        function save() {
+            localStorage.setItem("coins", coins);
+            localStorage.setItem("bought", JSON.stringify(bought));
         }
 
+        function load() {
+            coins = Number(localStorage.getItem("coins")) || 0;
+            bought = JSON.parse(localStorage.getItem("bought")) || {};
+            if (bought.double) {
+                coinValue = 20;
+            }
+        }
+
+        // ===== تحديث الشاشة =====
+        function updateScreen() {
+            document.getElementById("coins").innerText = coins;
+            document.getElementById("coinBtn").innerText = "+" + coinValue + " 🪙";
+
+            // نكتب السعر على الزرار لو لسه متشتراش
+            for (let key in prices) {
+                let btn = document.getElementById("btn-" + key);
+                if (!btn.dataset.label) {
+                    btn.dataset.label = btn.innerText; // نحفظ الاسم الأصلي مرة واحدة
+                }
+                if (bought[key]) {
+                    btn.innerText = btn.dataset.label + " ✅";
+                    btn.classList.add("bought");
+                } else {
+                    btn.innerText = btn.dataset.label + " (" + prices[key] + " 🪙)";
+                    btn.classList.remove("bought");
+                }
+            }
+        }
+
+        function showMsg(text) {
+            document.getElementById("msg").innerText = text;
+        }
+
+        // ===== جمع العملات =====
+        function getCoin() {
+            coins += coinValue;
+            showMsg("+" + coinValue + " 🪙");
+            save();
+            updateScreen();
+        }
+
+        // ===== الشراء أو الاستخدام =====
         function buyOrRun(key, price, fn) {
             if (bought[key]) {
                 fn();
@@ -48,37 +224,76 @@
             if (coins >= price) {
                 coins -= price;
                 bought[key] = true;
-                document.getElementById("coins").innerText = coins;
-                document.getElementById("msg").innerText = "تم الشراء!";
+                showMsg("تم الشراء! 🎉");
+                save();
+                updateScreen();
                 fn();
             } else {
-                document.getElementById("msg").innerText = "محتاج 🪙 أكتر!";
+                showMsg("محتاج " + (price - coins) + " 🪙 كمان!");
             }
         }
 
+        // ===== حاجات المتجر =====
         function color() {
-            document.body.style.backgroundColor = "yellow";
+            bgIndex = (bgIndex + 1) % bgColors.length;
+            document.body.style.backgroundColor = bgColors[bgIndex];
         }
 
         function showhidden() {
             let word = document.getElementById("myWord");
-            if (word.style.display === "none") {
-                word.style.display = "block";
+            if (word.style.visibility === "hidden") {
+                word.style.visibility = "visible";
             } else {
-                word.style.display = "none";
+                word.style.visibility = "hidden";
             }
         }
 
         function textcolor() {
-            let word = document.getElementById("myWord");
-            word.style.color = "red";
+            textIndex = (textIndex + 1) % textColors.length;
+            document.getElementById("myWord").style.color = textColors[textIndex];
         }
 
         function moveCharacter() {
             let char = document.getElementById("character");
+            let stage = document.getElementById("stage");
             pos += 40;
+            // لو النينجا وصل للآخر يرجع من الأول
+            if (pos > stage.clientWidth - char.clientWidth) {
+                pos = 0;
+            }
             char.style.left = pos + "px";
         }
+
+        function jump() {
+            let char = document.getElementById("character");
+            char.style.bottom = "60px";
+            setTimeout(function () {
+                char.style.bottom = "10px";
+            }, 300);
+        }
+
+        function changeHero() {
+            heroIndex = (heroIndex + 1) % heroes.length;
+            document.getElementById("character").innerText = heroes[heroIndex];
+        }
+
+        function doubleCoins() {
+            coinValue = 20;
+            showMsg("دلوقتي كل ضغطة بـ 20 🪙!");
+            updateScreen();
+        }
+
+        // ===== البدء من الأول =====
+        function resetGame() {
+            if (confirm("متأكد؟ كل العملات والمشتريات هتتمسح")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // ===== أول ما الصفحة تفتح =====
+        load();
+        updateScreen();
     </script>
 </body>
 </html>
